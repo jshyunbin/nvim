@@ -22,21 +22,27 @@ are installed through [mason.nvim](https://github.com/mason-org/mason.nvim).
 | Tool | Needed for |
 | --- | --- |
 | **Node.js + npm** | The `ts_ls`, `pyright`, and `eslint_d` packages Mason installs are npm-based. |
-| **luacheck ≥ 1.2.0** | Lua linting. **Must be installed manually** — see the note below. |
 
 Optional: **fd** makes Telescope's `find_files` faster (it falls back to other
 methods when absent).
 
-### The luacheck exception
+### Lua linting uses selene, not luacheck
 
-`luacheck` is deliberately excluded from Mason (`ignore_install` in
-`lua/jshyunbin/lazy/lint.lua`). Mason builds luacheck 1.1.0 through luarocks,
-and that version crashes against Homebrew's Lua 5.5 on const loop variables.
-Install it from your system package manager instead:
+Lua is linted with [selene](https://github.com/Kampfkarren/selene) rather than
+luacheck, so that every linter in this config comes from Mason with no manual
+step on any platform. Mason's luacheck is a luarocks package pinned at 1.1.0 —
+a build that crashes against Lua 5.5 — and Mason has no luarocks of its own to
+build it with, so it would have meant installing luarocks and a Lua toolchain by
+hand on both macOS and Ubuntu. selene ships as a prebuilt binary and needs
+neither.
 
-```sh
-brew install luacheck    # macOS; installs 1.2.0+, which nvim-lint finds on PATH
-```
+Two files at the repo root configure it:
+
+- `selene.toml` — selects the std below and allows `mixed_table`, which fires on
+  every lazy.nvim plugin spec (the repo string is a positional entry next to
+  named keys like `opts`), making it noise here.
+- `vim.yml` — a std with `base: lua51` (Neovim embeds LuaJIT) that exposes `vim`
+  as an opaque global, so the API does not need enumerating.
 
 Linting degrades gracefully: any linter whose executable is missing from `PATH`
 is skipped rather than raising an error, so a partial setup still works.
@@ -55,13 +61,15 @@ in the background — expect the first start to take a while.
 ### Installed automatically by Mason
 
 - **Language servers:** `lua_ls`, `ts_ls`, `pyright`, `protols`
-- **Linters:** `eslint_d`, `ruff`, `golangci-lint`, `protolint`
+- **Linters:** `selene`, `eslint_d`, `ruff`, `golangci-lint`, `protolint`
 
 ## Layout
 
 ```
 init.lua                  entry point; requires the jshyunbin module
 filetype.lua              extra filetype mappings (.pbtxt, .expr)
+selene.toml               selene config for linting this repo's own Lua
+vim.yml                   selene std describing Neovim's runtime
 lua/jshyunbin/
   init.lua                sets <leader>, loads options and lazy
   options.lua             editor options
