@@ -12,15 +12,16 @@ return {
           "eslint_d",
           "ruff",
           "golangcilint",
+          -- selene rather than luacheck for Lua: mason's luacheck is a luarocks
+          -- package pinned at 1.1.0, which crashes against Lua 5.5, and mason
+          -- has no luarocks of its own to build it with. selene ships as a
+          -- prebuilt binary, so it needs no system Lua toolchain.
+          "selene",
         },
-        -- Linters that must NOT be handled by mason-nvim-lint:
-        --  * luacheck: mason builds 1.1.0 via luarocks against Homebrew Lua 5.5,
-        --    where it crashes (const loop variables). Installed via
-        --    `brew install luacheck` (1.2.0+); nvim-lint finds it on PATH.
-        --  * protolint: missing from mason-nvim-lint's name mapping, so putting
-        --    it in ensure_installed crashes Package.Parse with nil. Installed
-        --    directly through mason below instead.
-        ignore_install = { "luacheck", "protolint" },
+        -- protolint is missing from mason-nvim-lint's name mapping, so putting
+        -- it in ensure_installed crashes Package.Parse with nil. Installed
+        -- directly through mason below instead.
+        ignore_install = { "protolint" },
       })
 
       -- Install protolint via mason directly, bypassing mason-nvim-lint's
@@ -35,7 +36,7 @@ return {
 
       local lint = require("lint")
       lint.linters_by_ft = {
-        lua = { "luacheck" },
+        lua = { "selene" },
         javascript = { "eslint_d" },
         typescript = { "eslint_d" },
         javascriptreact = { "eslint_d" },

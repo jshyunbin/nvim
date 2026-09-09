@@ -1,0 +1,9 @@
+---
+# Selene standard library for Neovim's Lua runtime.
+# Neovim embeds LuaJIT, so the base is lua51. `vim` is exposed as an opaque
+# global rather than enumerated, since the API surface is large and versioned.
+base: lua51
+
+globals:
+  vim:
+    any: true

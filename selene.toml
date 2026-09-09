@@ -1,0 +1,7 @@
+std = "vim"
+
+[lints]
+# Every plugin spec in lua/jshyunbin/lazy/ is a mixed table by construction —
+# lazy.nvim takes the repo as a positional entry alongside named keys such as
+# `opts` and `config`. The lint fires on the required shape, so it is noise here.
+mixed_table = "allow"
