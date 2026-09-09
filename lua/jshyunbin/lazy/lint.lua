@@ -45,16 +45,39 @@ return {
         proto = { "protolint" },
       }
 
+      -- Run only the linters whose executable is actually on PATH. Without this
+      -- a missing binary makes try_lint() throw "Error running <linter>: ENOENT"
+      -- out of the autocmd on every buffer read.
+      local function try_lint_available()
+        local names = lint.linters_by_ft[vim.bo.filetype]
+        if not names then
+          return
+        end
+
+        local available = {}
+        for _, name in ipairs(names) do
+          local linter = lint.linters[name]
+          local cmd = type(linter) == "table" and linter.cmd or nil
+          if type(cmd) == "function" then
+            cmd = cmd()
+          end
+          if cmd == nil or vim.fn.executable(cmd) == 1 then
+            table.insert(available, name)
+          end
+        end
+
+        if #available > 0 then
+          lint.try_lint(available)
+        end
+      end
+
       vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost", "InsertLeave" }, {
         group = vim.api.nvim_create_augroup("jshyunbin-lint", { clear = true }),
-        callback = function()
-          lint.try_lint()
-        end,
+        callback = try_lint_available,
       })
 
-      vim.keymap.set("n", "<leader>ll", function()
-        lint.try_lint()
-      end, { desc = "Trigger linting for current file" })
+      vim.keymap.set("n", "<leader>ll", try_lint_available,
+        { desc = "Trigger linting for current file" })
     end,
   },
 }
